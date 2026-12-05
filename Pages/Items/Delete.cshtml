@@ -1,0 +1,13 @@
+@page "{id:int}"
+@model MyApp.Pages.Items.DeleteModel
+@{
+    ViewData["Title"] = "Удалить";
+}
+
+<h1>Удалить «@Model.Item.Name»?</h1>
+
+<form method="post">
+    <input type="hidden" asp-for="Item.Id" />
+    <button type="submit" class="btn btn-danger">Удалить</button>
+    <a asp-page="Index" class="btn btn-secondary">Отмена</a>
+</form>
