@@ -1,4 +1,8 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.EntityFrameworkCore
+@using System.Security.Claims
+@inject MyApp.Data.ApplicationDbContext Db
+@inject MyApp.Services.SimulationState SimState
+<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="utf-8" />
@@ -57,12 +61,36 @@
     </div>
 
     <!-- Статус-бар -->
+       <!-- Статус-бар -->
     <footer class="bg-white border-top">
         <div class="d-flex justify-content-between flex-wrap px-4 py-2 small text-muted gap-3">
-            <span>👥 Пользователи: —</span>
-            <span>🍽️ Кормушки: —</span>
-            <span>🐟 Выдано корма: — г</span>
-            <span>⏩ Скорость: —</span>
+            @{
+                // Получаем статистику прямо из базы (для учебного проекта допустимо делать это в Layout)
+                var totalUsers = Db.Users.Count();
+                var totalFeeders = Db.Feeders.Count();
+                var totalFoodDispensed = Db.FeedingHistories.Where(h => h.IsSuccessful).Sum(h => h.FoodAmount);
+                
+                var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                var myFeeders = 0;
+                if (int.TryParse(userIdStr, out int uid))
+                {
+                    myFeeders = Db.Feeders.Count(f => f.UserId == uid);
+                }
+            }
+            
+            @if (User.IsInRole("ADMIN"))
+            {
+                <span>👥 Пользователи: @totalUsers</span>
+                <span>🍽️ Всего кормушек: @totalFeeders</span>
+            }
+            else
+            {
+                <span>🍽️ Моих кормушек: @myFeeders</span>
+            }
+            
+            <span>🐟 Выдано корма: @totalFoodDispensed г.</span>
+            <span>⏩ Скорость: x@(SimState.SpeedMultiplier)</span>
+            <span>⚙️ Симуляция: @(SimState.IsRunning ? "Работает" : "Пауза")</span>
         </div>
     </footer>
 
