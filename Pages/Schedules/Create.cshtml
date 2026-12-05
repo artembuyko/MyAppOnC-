@@ -1,0 +1,20 @@
+@page
+@model MyApp.Pages.Schedules.CreateModel
+@{
+    ViewData["Title"] = "Новое расписание";
+}
+
+<h1 class="h3 mb-4">Новое расписание</h1>
+
+<div class="card" style="max-width: 500px;">
+    <div class="card-body">
+        <form method="post">
+            <div class="mb-3">
+                <label class="form-label">Название расписания</label>
+                <input asp-for="ScheduleName" class="form-control" placeholder="Например: Утреннее кормление" required />
+            </div>
+            <button type="submit" class="btn btn-success">Создать и настроить</button>
+            <a asp-page="./Index" class="btn btn-outline-secondary">Отмена</a>
+        </form>
+    </div>
+</div>

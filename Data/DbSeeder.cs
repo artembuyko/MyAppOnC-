@@ -63,5 +63,22 @@ public static class DbSeeder
         db.FeederTags.Add(new FeederTag { FeederId = feeder1.Id, Name = "Барсик" });
         db.FeederTags.Add(new FeederTag { FeederId = feeder1.Id, Name = "Загородный дом" });
         db.SaveChanges();
+
+                // 4. Демонстрационные расписания
+        if (!db.Schedules.Any())
+        {
+            var schedule1 = new Schedule { Name = "Стандартное (Утро/Вечер)", UserId = user1.Id, IsActive = true };
+            db.Schedules.Add(schedule1);
+            db.SaveChanges();
+
+            // Добавляем время: 08:00 и 20:00 по 50 г каждый день
+            db.ScheduleEntries.Add(new ScheduleEntry { ScheduleId = schedule1.Id, Time = new TimeOnly(8, 0), FoodAmount = 50, DaysOfWeek = "1,2,3,4,5,6,7" });
+            db.ScheduleEntries.Add(new ScheduleEntry { ScheduleId = schedule1.Id, Time = new TimeOnly(20, 0), FoodAmount = 50, DaysOfWeek = "1,2,3,4,5,6,7" });
+
+            // Привязываем к кормушке "Кухня"
+            db.FeederSchedules.Add(new FeederSchedule { ScheduleId = schedule1.Id, FeederId = feeder1.Id });
+
+            db.SaveChanges();
+        }
     }
 }

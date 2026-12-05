@@ -1,0 +1,142 @@
+@page "{id:int}"
+@model MyApp.Pages.Schedules.EditModel
+@{
+    ViewData["Title"] = "Настройка расписания";
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Расписание: @Model.Schedule.Name</h1>
+    <a asp-page="./Index" class="btn btn-outline-secondary">← Назад</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <!-- Карточка статуса и привязки -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Статус и кормушки</h5>
+                <p>
+                    Статус: 
+                    <span class="badge @(Model.Schedule.IsActive ? "bg-success" : "bg-secondary")">
+                        @(Model.Schedule.IsActive ? "Активно" : "Выключено")
+                    </span>
+                </p>
+                <form method="post" asp-page-handler="ToggleActive" asp-route-id="@Model.Schedule.Id" class="mb-3">
+                    <button type="submit" class="btn btn-sm @(Model.Schedule.IsActive ? "btn-outline-danger" : "btn-outline-success")">
+                        @(Model.Schedule.IsActive ? "Выключить" : "Включить")
+                    </button>
+                </form>
+
+                <hr />
+
+                <h6>Привязанные кормушки:</h6>
+                <div class="mb-3">
+                    @if(Model.Schedule.FeederSchedules.Count == 0)
+                    {
+                        <span class="text-muted small">Нет привязок</span>
+                    }
+                    @foreach(var fs in Model.Schedule.FeederSchedules)
+                    {
+                        <div class="d-flex justify-content-between align-items-center mb-1 bg-light p-1 rounded">
+                            <span>🍽️ @fs.Feeder?.Name</span>
+                            <form method="post" asp-page-handler="RemoveFeeder" asp-route-id="@Model.Schedule.Id" asp-route-feederId="@fs.FeederId">
+                                <button type="submit" class="btn-close" style="font-size: 0.6rem;"></button>
+                            </form>
+                        </div>
+                    }
+                </div>
+
+                <form method="post" asp-page-handler="AssignFeeder" asp-route-id="@Model.Schedule.Id">
+                    <div class="input-group">
+                        <select asp-for="SelectedFeederId" class="form-select form-select-sm" required>
+                            <option value="">Выберите кормушку...</option>
+                            @foreach(var f in Model.UserFeeders)
+                            {
+                                <option value="@f.Id">@f.Name</option>
+                            }
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-primary">+</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <!-- Карточка с приемом пищи -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Запланированные приемы</h5>
+                
+                @if(Model.Schedule.Entries.Count == 0)
+                {
+                    <p class="text-muted">Время не добавлено.</p>
+                }
+                else
+                {
+                    <ul class="list-group mb-3">
+                        @foreach(var entry in Model.Schedule.Entries.OrderBy(e => e.Time))
+                        {
+                            var days = entry.DaysOfWeek.Split(',');
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>@entry.Time.ToString("HH:mm")</strong> — @entry.FoodAmount г.
+                                    <div class="small text-muted">
+                                        Дни: @string.Join(", ", days)
+                                    </div>
+                                </div>
+                                <form method="post" asp-page-handler="DeleteEntry" asp-route-id="@Model.Schedule.Id" asp-route-entryId="@entry.Id">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Удалить</button>
+                                </form>
+                            </li>
+                        }
+                    </ul>
+                }
+
+                <hr />
+                <h6>Добавить прием</h6>
+                <form method="post" asp-page-handler="AddEntry" asp-route-id="@Model.Schedule.Id">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-auto">
+                            <label class="form-label small">Время</label>
+                            <input asp-for="NewTime" type="time" class="form-control" required />
+                        </div>
+                        <div class="col-auto">
+                            <label class="form-label small">Кол-во (г)</label>
+                            <input asp-for="NewAmount" type="number" step="1" min="1" class="form-control" placeholder="50" required />
+                        </div>
+                        <div class="col-12 mt-2">
+                            <label class="form-label small">Дни недели</label><br/>
+                            @for(int i = 1; i <= 7; i++)
+                            {
+                                var dayName = i switch { 1=>"Пн", 2=>"Вт", 3=>"Ср", 4=>"Чт", 5=>"Пт", 6=>"Сб", 7=>"Вс", _=>"" };
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" name="SelectedDays" value="@i" id="day_@i">
+                                    <label class="form-check-label" for="day_@i">@dayName</label>
+                                </div>
+                            }
+                        </div>
+                        <div class="col-12 mt-3">
+                            <button type="submit" class="btn btn-success w-100">Добавить время</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
