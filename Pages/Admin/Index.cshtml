@@ -1,12 +1,46 @@
 @page
+@model MyApp.Pages.Admin.IndexModel
 @{
-    ViewData["Title"] = "Администратор";
+    ViewData["Title"] = "Обзор системы";
 }
 
-<h1 class="h3 mb-4">Панель администратора</h1>
+<h1 class="h3 mb-4">Обзор системы</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card p-3 h-100">
+            <div class="text-muted small">Всего пользователей</div>
+            <div class="fs-3 fw-bold">@Model.TotalUsers</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 h-100">
+            <div class="text-muted small">Всего кормушек</div>
+            <div class="fs-3 fw-bold text-success">@Model.TotalFeeders</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-3 h-100">
+            <div class="text-muted small">Выдано корма за всё время</div>
+            <div class="fs-3 fw-bold text-primary">@Model.TotalFoodDispensed г.</div>
+        </div>
+    </div>
+</div>
 
 <div class="card">
     <div class="card-body">
-        <p class="text-muted mb-0">Раздел будет реализован на Этапе 8.</p>
+        <h5 class="card-title">Последние события</h5>
+        <table class="table table-sm">
+            <tbody>
+                @foreach(var log in Model.RecentLogs)
+                {
+                    <tr>
+                        <td class="text-muted small" style="width: 150px;">@log.CreatedAt.ToString("dd.MM HH:mm")</td>
+                        <td><strong>@(log.Feeder?.Name ?? "Система")</strong></td>
+                        <td>@log.Description</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
     </div>
 </div>

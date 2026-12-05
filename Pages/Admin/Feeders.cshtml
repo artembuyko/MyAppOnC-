@@ -1,0 +1,92 @@
+@page
+@model MyApp.Pages.Admin.FeedersModel
+@{
+    ViewData["Title"] = "Все кормушки";
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<h1 class="h3 mb-4">Управление кормушками</h1>
+
+<div class="row">
+    <!-- Форма добавления -->
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Добавить кормушку</h5>
+                <form method="post" asp-page-handler="AddFeeder">
+                    <div class="mb-2">
+                        <label class="form-label small">Название</label>
+                        <input asp-for="NewName" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small">Тип</label>
+                        <select asp-for="NewType" class="form-select form-select-sm">
+                            <option value="Dispenser">Дозатор</option>
+                            <option value="Auger">Винтовая</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small">Вместимость (г)</label>
+                        <input asp-for="NewCapacity" type="number" class="form-control form-control-sm" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small">Владелец</label>
+                        <select asp-for="NewOwnerId" class="form-select form-select-sm" required>
+                            <option value="">Выберите пользователя...</option>
+                            @foreach(var u in Model.Users)
+                            {
+                                <option value="@u.Id">@u.Login</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Создать</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Список -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Название</th>
+                            <th>Тип</th>
+                            <th>Владелец</th>
+                            <th>Корм</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach(var f in Model.Feeders)
+                        {
+                            <tr>
+                                <td>@f.Id</td>
+                                <td><strong>@f.Name</strong></td>
+                                <td>@(f.Type == "Dispenser" ? "Дозатор" : "Винтовая")</td>
+                                <td>@f.User?.Login</td>
+                                <td>@f.CurrentFoodAmount / @f.Capacity</td>
+                                <td>
+                                    <form method="post" asp-page-handler="DeleteFeeder" asp-route-id="@f.Id" onsubmit="return confirm('Удалить кормушку?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Удалить</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
