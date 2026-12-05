@@ -6,36 +6,85 @@
 
 <h1 class="h3 mb-4">Главная</h1>
 
+<!-- Карточки со статистикой -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-3">
         <div class="card p-3 h-100">
             <div class="text-muted small">Всего кормушек</div>
-            <div class="fs-3 fw-bold">—</div>
+            <div class="fs-3 fw-bold">@Model.TotalFeeders</div>
         </div>
     </div>
     <div class="col-6 col-md-3">
         <div class="card p-3 h-100">
             <div class="text-muted small">Работающих</div>
-            <div class="fs-3 fw-bold">—</div>
+            <div class="fs-3 fw-bold text-success">@Model.WorkingFeeders</div>
         </div>
     </div>
     <div class="col-6 col-md-3">
         <div class="card p-3 h-100">
             <div class="text-muted small">Низкий уровень корма</div>
-            <div class="fs-3 fw-bold">—</div>
+            <div class="fs-3 fw-bold text-danger">@Model.LowFoodFeeders</div>
         </div>
     </div>
     <div class="col-6 col-md-3">
         <div class="card p-3 h-100">
             <div class="text-muted small">Запланировано кормлений</div>
-            <div class="fs-3 fw-bold">—</div>
+            <div class="fs-3 fw-bold">—</div> <!-- Пока прочерк, сделаем позже -->
         </div>
     </div>
 </div>
 
+<!-- Таблица с кормушками -->
 <div class="card">
     <div class="card-body">
         <h2 class="h5 mb-3">Мои кормушки</h2>
-        <p class="text-muted mb-0">Список кормушек появится после подключения базы данных на Этапе 2.</p>
+        
+        @if (Model.Feeders.Count == 0)
+        {
+            <p class="text-muted mb-0">У вас пока нет кормушек.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Название</th>
+                            <th>Тип</th>
+                            <th>Уровень корма</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var feeder in Model.Feeders)
+                        {
+                            <tr>
+                                <td><strong>@feeder.Name</strong></td>
+                                <td>
+                                    @if(feeder.Type == "Dispenser") { <span>⚙️ Дозатор</span> }
+                                    else { <span>🌀 Винтовая</span> }
+                                </td>
+                                <td>
+                                    @feeder.CurrentFoodAmount / @feeder.Capacity г.
+                                    <div class="progress mt-1" style="height: 5px;">
+                                        <div class="progress-bar bg-success" style="width: @((feeder.CurrentFoodAmount / feeder.Capacity) * 100)%"></div>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if(feeder.Status == "Working") { <span class="badge bg-success">Работает</span> }
+                                    else if(feeder.Status == "Empty") { <span class="badge bg-danger">Пусто</span> }
+                                    else { <span class="badge bg-secondary">@feeder.Status</span> }
+                                </td>
+                                <td>
+                                    <!-- Ссылку на подробную страницу сделаем на следующем шаге -->
+                                    <a href="#" class="btn btn-sm btn-outline-success">Открыть</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
     </div>
 </div>

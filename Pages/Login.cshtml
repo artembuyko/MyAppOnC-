@@ -1,0 +1,40 @@
+@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Вход";
+    Layout = null; // Для страницы входа отключим наш _Layout (меню нам тут не нужно)
+}
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Вход — Cat Feeder</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body class="bg-light d-flex align-items-center justify-content-center" style="min-height: 100vh;">
+    <div class="card p-4 shadow-sm" style="width: 100%; max-width: 400px;">
+        <h2 class="text-center mb-4">🐱 Cat Feeder</h2>
+        
+        <form method="post">
+            <div class="mb-3">
+                <label class="form-label">Логин</label>
+                <input asp-for="Input.Login" class="form-control" autocomplete="username" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Пароль</label>
+                <input asp-for="Input.Password" type="password" class="form-control" autocomplete="current-password" />
+            </div>
+            
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="alert alert-danger py-2">@Model.ErrorMessage</div>
+            }
+
+            <button type="submit" class="btn btn-success w-100 mt-2">Войти</button>
+        </form>
+    </div>
+</body>
+</html>

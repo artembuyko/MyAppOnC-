@@ -16,8 +16,12 @@
                 🐱 Cat Feeder
             </a>
             <div class="text-muted small">
-                <span class="me-3">Пользователь: <strong>—</strong></span>
-                <a href="#" class="text-decoration-none">Выход</a>
+                <span class="me-3">Пользователь: <strong>@User.Identity?.Name</strong></span>
+                @if (User.IsInRole("ADMIN"))
+                {
+                    <span class="badge bg-danger me-3">ADMIN</span>
+                }
+                <a href="/Logout" class="text-decoration-none text-danger">Выход</a>
             </div>
         </div>
     </header>
@@ -26,11 +30,22 @@
         <!-- Боковое меню -->
         <aside class="sidebar bg-white border-end" style="width: 240px; flex-shrink: 0;">
             <nav class="nav flex-column p-3">
-                <a class="nav-link" asp-page="/Index">📊 Главная</a>
-                <a class="nav-link" asp-page="/Feeders/Index">🍽️ Мои кормушки</a>
-                <a class="nav-link" asp-page="/Schedules/Index">📅 Расписания</a>
-                <a class="nav-link" asp-page="/Logs/Index">📝 Журнал</a>
-                <a class="nav-link" asp-page="/Admin/Index">⚙️ Администратор</a>
+                @if (User.IsInRole("ADMIN"))
+                {
+                    <!-- Меню для Администратора -->
+                    <a class="nav-link" asp-page="/Admin/Index">⚙️ Обзор системы</a>
+                    <a class="nav-link" asp-page="/Admin/Users">👥 Пользователи</a>
+                    <a class="nav-link" asp-page="/Admin/Feeders">🍽️ Все кормушки</a>
+                    <a class="nav-link" asp-page="/Logs/Index">📝 Журнал событий</a>
+                }
+                else
+                {
+                    <!-- Меню для Обычного пользователя -->
+                    <a class="nav-link" asp-page="/Index">📊 Главная</a>
+                    <a class="nav-link" asp-page="/Feeders/Index">🍽️ Мои кормушки</a>
+                    <a class="nav-link" asp-page="/Schedules/Index">📅 Расписания</a>
+                    <a class="nav-link" asp-page="/Logs/Index">📝 Журнал</a>
+                }
             </nav>
         </aside>
 
