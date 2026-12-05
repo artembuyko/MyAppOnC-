@@ -26,6 +26,12 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AllowAnonymousToPage("/Login"); // Открываем только логин
 });
 
+// Регистрируем состояние симуляции (Singleton - один на всё приложение)
+builder.Services.AddSingleton<MyApp.Services.SimulationState>();
+
+// Регистрируем фоновый сервис симуляции
+builder.Services.AddHostedService<MyApp.Services.SimulationService>();
+
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(connectionString));

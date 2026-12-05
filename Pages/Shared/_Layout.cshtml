@@ -37,13 +37,15 @@
                     <a class="nav-link" asp-page="/Admin/Users">👥 Пользователи</a>
                     <a class="nav-link" asp-page="/Admin/Feeders">🍽️ Все кормушки</a>
                     <a class="nav-link" asp-page="/Logs/Index">📝 Журнал событий</a>
+                    <a class="nav-link" asp-page="/Settings/Simulation">⏱️ Настройки симуляции</a> 
                 }
                 else
                 {
-                    <!-- Меню для Обычного пользователя -->
-                    <a class="nav-link" asp-page="/Schedules/Index">📅 Расписания</a>                    <a class="nav-link" asp-page="/Feeders/Index">🍽️ Мои кормушки</a>
+                    <a class="nav-link" asp-page="/Index">📊 Главная</a>
+                    <a class="nav-link" asp-page="/Feeders/Index">🍽️ Мои кормушки</a>
                     <a class="nav-link" asp-page="/Schedules/Index">📅 Расписания</a>
                     <a class="nav-link" asp-page="/Logs/Index">📝 Журнал</a>
+                    <a class="nav-link" asp-page="/Settings/Simulation">⏱️ Симуляция</a>
                 }
             </nav>
         </aside>

@@ -96,4 +96,53 @@ public class FeedingService
         await _db.SaveChangesAsync();
         return (true, $"Бак успешно наполнен на {amount} г.");
     }
+
+        // Метод автоматического кормления (вызывается симуляцией)
+        // Метод автоматического кормления (вызывается симуляцией)
+    public async Task FeedAutomaticallyAsync(int feederId, double amount, DateTime simulatedTime)
+    {
+        var feeder = await _db.Feeders.FindAsync(feederId);
+        if (feeder == null) return;
+
+        // Если пусто - пишем ошибку
+        if (feeder.CurrentFoodAmount < amount)
+        {
+            feeder.Status = "Empty";
+            _db.EventLogs.Add(new EventLog
+            {
+                FeederId = feeder.Id,
+                EventType = "Error",
+                Description = $"Автокормление отменено: недостаточно корма.",
+                CreatedAt = simulatedTime // Используем время симуляции!
+            });
+            await _db.SaveChangesAsync();
+            return;
+        }
+
+        // Выдаем корм
+        feeder.CurrentFoodAmount -= amount;
+        
+        if (feeder.CurrentFoodAmount <= 0) feeder.Status = "Empty";
+        else if (feeder.CurrentFoodAmount < feeder.Capacity * 0.2) feeder.Status = "LowFood";
+        else feeder.Status = "Working";
+
+        _db.FeedingHistories.Add(new FeedingHistory
+        {
+            FeederId = feeder.Id,
+            FoodAmount = amount,
+            FeedingType = "Auto",
+            CreatedAt = simulatedTime, // Используем время симуляции!
+            IsSuccessful = true
+        });
+
+        _db.EventLogs.Add(new EventLog
+        {
+            FeederId = feeder.Id,
+            EventType = "Feeding",
+            Description = $"Автокормление: выдано {amount} г.",
+            CreatedAt = simulatedTime // Используем время симуляции!
+        });
+
+        await _db.SaveChangesAsync();
+    }
 }

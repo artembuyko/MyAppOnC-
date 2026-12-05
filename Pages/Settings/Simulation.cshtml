@@ -1,0 +1,86 @@
+@page
+@model MyApp.Pages.Settings.SimulationModel
+@{
+    ViewData["Title"] = "Симуляция";
+}
+
+<h1 class="h3 mb-4">Управление симуляцией</h1>
+
+<div class="card" style="max-width: 600px;">
+    <div class="card-body">
+        <h5 class="card-title">Текущее время симуляции</h5>
+        
+        <!-- Элемент с id="sim-clock", который будет обновлять JavaScript -->
+        <p class="fs-3 text-success fw-bold" id="sim-clock">
+            @Model.State.SimulatedTime.ToString("dd.MM.yyyy HH:mm:ss")
+        </p>
+
+        <p>
+            Статус: 
+            <span class="badge @(Model.State.IsRunning ? "bg-success" : "bg-danger")">
+                @(Model.State.IsRunning ? "Работает" : "Остановлена")
+            </span>
+        </p>
+
+        <!-- Кнопка паузы/запуска -->
+        <form method="post" asp-page-handler="Toggle" class="mb-4">
+            <button type="submit" class="btn @(Model.State.IsRunning ? "btn-outline-danger" : "btn-success")">
+                @(Model.State.IsRunning ? "Остановить время" : "Запустить время")
+            </button>
+        </form>
+
+        <hr />
+
+        <!-- Выбор скорости -->
+        <h5 class="card-title">Скорость времени</h5>
+        <p>Сейчас: <strong>x@(Model.State.SpeedMultiplier)</strong></p>
+        
+        <form method="post" asp-page-handler="SetSpeed" class="d-flex gap-2">
+            <select name="speed" class="form-select" style="max-width: 250px;">
+                <option value="1">x1 (Реальное время)</option>
+                <option value="10">x10 (10 секунд за 1 сек)</option>
+                <option value="60">x60 (1 минута за 1 сек)</option>
+                <option value="720">x720 (12 минут за 1 сек)</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Применить</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // 1. Получаем начальное время из C#
+        // Мы используем .ToString("yyyy-MM-ddTHH:mm:ss.fffZ"), чтобы передать время как UTC
+        let currentSimTime = new Date('@Model.State.SimulatedTime.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")').getTime();
+        
+        // 2. Получаем скорость и статус
+        let speedMultiplier = @Model.State.SpeedMultiplier.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        let isRunning = @(Model.State.IsRunning ? "true" : "false");
+
+        // 3. Функция для форматирования даты (используем UTC-методы, чтобы время не прыгало)
+        function formatDateTime(date) {
+            const pad = (num) => String(num).padStart(2, '0');
+            
+            const day = pad(date.getUTCDate());
+            const month = pad(date.getUTCMonth() + 1);
+            const year = date.getUTCFullYear();
+            const hours = pad(date.getUTCHours());
+            const minutes = pad(date.getUTCMinutes());
+            const seconds = pad(date.getUTCSeconds());
+            
+            return `${day}.${month}.${year} ${hours}:${minutes}:${seconds}`;
+        }
+
+        // 4. Запускаем таймер обновления каждую секунду
+        setInterval(() => {
+            if (isRunning) {
+                // Прибавляем время с учетом множителя
+                currentSimTime += (1000 * speedMultiplier);
+                
+                // Обновляем текст на экране
+                const simDate = new Date(currentSimTime);
+                document.getElementById('sim-clock').innerText = formatDateTime(simDate);
+            }
+        }, 1000);
+    </script>
+}
