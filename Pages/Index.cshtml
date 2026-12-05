@@ -1,10 +1,41 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Главная";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<h1 class="h3 mb-4">Главная</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card p-3 h-100">
+            <div class="text-muted small">Всего кормушек</div>
+            <div class="fs-3 fw-bold">—</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card p-3 h-100">
+            <div class="text-muted small">Работающих</div>
+            <div class="fs-3 fw-bold">—</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card p-3 h-100">
+            <div class="text-muted small">Низкий уровень корма</div>
+            <div class="fs-3 fw-bold">—</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card p-3 h-100">
+            <div class="text-muted small">Запланировано кормлений</div>
+            <div class="fs-3 fw-bold">—</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Мои кормушки</h2>
+        <p class="text-muted mb-0">Список кормушек появится после подключения базы данных на Этапе 2.</p>
+    </div>
 </div>
