@@ -1,12 +1,52 @@
 @page
+@model MyApp.Pages.Feeders.IndexModel
 @{
     ViewData["Title"] = "Мои кормушки";
 }
 
-<h1 class="h3 mb-4">Мои кормушки</h1>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Мои кормушки</h1>
+</div>
 
 <div class="card">
     <div class="card-body">
-        <p class="text-muted mb-0">Раздел будет реализован на Этапе 4.</p>
+        @if (Model.Feeders.Count == 0)
+        {
+            <p class="text-muted mb-0">У вас пока нет кормушек.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Название</th>
+                            <th>Тип</th>
+                            <th>Корм</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var feeder in Model.Feeders)
+                        {
+                            <tr>
+                                <td><strong>@feeder.Name</strong></td>
+                                <td>@(feeder.Type == "Dispenser" ? "⚙️ Дозатор" : "🌀 Винтовая")</td>
+                                <td>@feeder.CurrentFoodAmount / @feeder.Capacity г.</td>
+                                <td>
+                                    <span class="badge @(feeder.Status == "Working" ? "bg-success" : "bg-danger")">
+                                        @feeder.Status
+                                    </span>
+                                </td>
+                                <td>
+                                    <a asp-page="./Details" asp-route-id="@feeder.Id" class="btn btn-sm btn-outline-success">Открыть</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
     </div>
 </div>
